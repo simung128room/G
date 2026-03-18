@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SGS - ผลการเรียนรายภาคเรียน</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Container หลัก */
+        #sgs-app {
+            width: 100%;
+            max-width: 414px;
+            background-color: #ffffff;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* แถบเลือกเทอม (ปรับเป็นโทนเหลืองนวลอ่อนๆ ตาม SGS) */
+        .term-bar {
+            background-color: #fdfdf2; /* เหลืองนวลจางๆ */
+            padding: 14px 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-bottom: 1.5px solid #fef3c7; /* เส้นเหลืองอ่อน */
+            color: #71717a;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        /* ตารางวิชา */
+        .grade-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .grade-table th {
+            text-align: center;
+            padding: 12px 4px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #94a3b8;
+            border-bottom: 1.5px solid #fef3c7; /* เส้นเหลืองอ่อน */
+            background-color: #ffffff;
+        }
+
+        .grade-table th:nth-child(1), .grade-table th:nth-child(2) {
+            text-align: left;
+            padding-left: 18px;
+        }
+
+        .grade-table td {
+            padding: 13px 4px;
+            font-size: 14px;
+            color: #334155;
+            border-bottom: 1px solid #fffbeb; /* เส้นเหลืองจางมากๆ */
+            vertical-align: middle;
+        }
+
+        .grade-table td:nth-child(1), .grade-table td:nth-child(2) {
+            padding-left: 18px;
+        }
+
+        .grade-table td:nth-child(3), .grade-table td:nth-child(4) {
+            text-align: center;
+        }
+
+        .txt-unit { color: #94a3b8; font-size: 13px; }
+        .txt-grade { font-weight: 600; color: #1e293b; }
+
+        /* สรุปท้ายตาราง */
+        .summary-container {
+            padding: 24px 18px;
+        }
+
+        .summary-mini-table {
+            width: 100%;
+            margin-bottom: 24px;
+        }
+
+        .summary-mini-table th {
+            font-size: 10.5px;
+            color: #94a3b8;
+            font-weight: 400;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #fef3c7;
+            text-align: center;
+        }
+
+        .summary-mini-table td {
+            font-size: 12px;
+            color: #475569;
+            padding: 12px 2px;
+            text-align: center;
+            border-bottom: 1px solid #fffbeb;
+        }
+
+        /* ข้อมูล GPA/อันดับ */
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid #fef3c7;
+            font-size: 14.5px;
+        }
+
+        .info-item span:first-child {
+            color: #94a3b8;
+        }
+
+        .info-item span:last-child {
+            color: #1e293b;
+            font-weight: 500;
+        }
+
+        /* ปุ่มดาวน์โหลด */
+        .dl-floating {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: #0f172a;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-weight: 500;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+            border: none;
+            cursor: pointer;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <button onclick="downloadReport()" class="dl-floating">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Save Image
+    </button>
+
+    <div id="sgs-app">
+        <!-- แถบเทอมสีเหลืองนวล -->
+        <div class="term-bar">
+            <span>ปีที่ 1 ภาคเรียนที่ 2</span>
+            <svg class="ml-2" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+
+        <table class="grade-table">
+            <thead>
+                <tr>
+                    <th width="25%">รหัสวิชา</th>
+                    <th width="45%">รายวิชา</th>
+                    <th width="15%">นก.</th>
+                    <th width="15%">เกรด</th>
+                </tr>
+            </thead>
+            <tbody id="list-container">
+                <!-- ข้อมูลวิชา ม.1/6 -->
+            </tbody>
+        </table>
+
+        <!-- สรุปเกรดและอันดับ (1/40, 1/492) -->
+        <div class="summary-container">
+            <table class="summary-mini-table">
+                <thead>
+                    <tr>
+                        <th style="text-align: left;">ประเภทวิชา</th>
+                        <th>ที่เรียน/ที่ได้</th>
+                        <th>เฉลี่ย</th>
+                        <th>สะสม ที่เรียน/ที่ได้</th>
+                        <th>เฉลี่ยสะสม</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="text-align: left;">พื้นฐาน</td>
+                        <td>11.0/11.0</td>
+                        <td>4.00</td>
+                        <td>22.0/22.0</td>
+                        <td>4.00</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: left;">เพิ่มเติม</td>
+                        <td>4.0/4.0</td>
+                        <td>4.00</td>
+                        <td>8.0/8.0</td>
+                        <td>4.00</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: left;">กิจกรรม (ชม.)</td>
+                        <td>60/60</td>
+                        <td>-</td>
+                        <td>120/120</td>
+                        <td>-</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="info-item">
+                <span>GPA</span>
+                <span>4.00</span>
+            </div>
+            <div class="info-item">
+                <span>อันดับที่/ห้อง</span>
+                <span>1/40</span>
+            </div>
+            <div class="info-item" style="border-bottom: none;">
+                <span>อันดับที่/ระดับ</span>
+                <span>1/492</span>
+            </div>
+        </div>
+        
+        <!-- ระยะเผื่อขอบล่าง -->
+        <div class="h-16"></div>
+    </div>
+
+    <script>
+        const subjects = [
+            { id: 'ท21102', name: 'ภาษาไทย', unit: '1.5', g: '4' },
+            { id: 'ค21102', name: 'คณิตศาสตร์พื้นฐาน', unit: '1.5', g: '4' },
+            { id: 'ค20212', name: 'คณิตศาสตร์เพิ่มเติม', unit: '1.0', g: '4' },
+            { id: 'ว21102', name: 'วิทยาศาสตร์', unit: '1.5', g: '4' },
+            { id: 'ส21103', name: 'สังคมศึกษา', unit: '1.5', g: '4' },
+            { id: 'ส21104', name: 'ประวัติศาสตร์', unit: '0.5', g: '4' },
+            { id: 'พ21103', name: 'สุขศึกษา', unit: '0.5', g: '4' },
+            { id: 'พ21104', name: 'พลศึกษา', unit: '0.5', g: '4' },
+            { id: 'ศ21103', name: 'ทัศนศิลป์', unit: '1.0', g: '4' },
+            { id: 'ศ21104', name: 'นาฏศิลป์', unit: '0.5', g: '4' },
+            { id: 'อ21102', name: 'ภาษาอังกฤษ', unit: '1.5', g: '4' },
+            { id: 'อ20202', name: 'ภาษาอังกฤษเพิ่มเติม', unit: '1.0', g: '4' },
+            { id: 'EN20222', name: 'English Communication', unit: '1.0', g: '4' },
+            { id: 'ง21102', name: 'การงานอาชีพ', unit: '0.5', g: '4' },
+            { id: 'ง21103', name: 'การใช้ห้องสมุด', unit: '0.5', g: '4' },
+            { id: 'ง20271', name: 'คหกรรม', unit: '1.0', g: '4' },
+            { id: 'ก20272', name: 'แนะแนว', unit: '20', g: 'ผ' },
+            { id: 'ก21920', name: 'กิจกรรมเพื่อสังคมฯ', unit: '10', g: 'ผ' },
+            { id: 'ก20902', name: 'ลส./ยว./บพ.', unit: '15', g: 'ผ' },
+            { id: 'ก20999', name: 'กิจกรรมชุมนุม', unit: '15', g: 'ผ' }
+        ];
+
+        function render() {
+            const container = document.getElementById('list-container');
+            subjects.forEach(s => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${s.id}</td>
+                    <td>${s.name}</td>
+                    <td class="txt-unit">${s.unit}</td>
+                    <td class="txt-grade">${s.g}</td>
+                `;
+                container.appendChild(tr);
+            });
+        }
+
+        async function downloadReport() {
+            const btn = document.querySelector('.dl-floating');
+            btn.style.display = 'none';
+            
+            const canvas = await html2canvas(document.getElementById('sgs-app'), {
+                scale: 3,
+                backgroundColor: '#ffffff'
+            });
+
+            const link = document.createElement('a');
+            link.download = 'SGS_Grade_M1_6_Final.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            
+            btn.style.display = 'flex';
+        }
+
+        window.onload = render;
+    </script>
+</body>
+</html>
+
